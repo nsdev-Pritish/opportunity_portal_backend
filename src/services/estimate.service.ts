@@ -55,6 +55,8 @@ type EstimateFilterOpts = {
   departmentName?: string;
   projectNameId?: number[];
   projectName?: string;
+  projectTypeId?: number[];
+  projectTypeName?: string;
   statuses?: string[];
   productDeveloperId?: number[];
   productDeveloperName?: string;
@@ -137,6 +139,9 @@ async function buildConditions(
   if (opts.departmentName)      conds.push(ilike(departments.name, `%${opts.departmentName}%`));
   if (opts.projectNameId?.length) conds.push(oneOrMany(estimates.projectNameId, opts.projectNameId));
   if (opts.projectName)         conds.push(ilike(estimates.projectName!, `%${opts.projectName}%`));
+  if (opts.projectTypeId?.length) conds.push(oneOrMany(estimates.projectTypeId, opts.projectTypeId));
+  // Subquery, not a join — the document-numbers query doesn't join project_types.
+  if (opts.projectTypeName)     conds.push(sql`EXISTS (SELECT 1 FROM project_types pt WHERE pt.id = ${estimates.projectTypeId} AND pt.name ILIKE ${'%' + opts.projectTypeName + '%'})`);
   if (opts.statuses?.length) {
     // The `statuses` param is the ES Status filter — it carries es_status ids and
     // must ONLY match estimates.es_status_id (the es_status lookup table), never the

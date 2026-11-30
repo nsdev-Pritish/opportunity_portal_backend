@@ -672,6 +672,7 @@ export default async function estimateRoutes(app: FastifyInstance) {
     businessVerticalId?: string; businessVerticalName?: string;
     departmentId?: string; departmentName?: string;
     projectNameId?: string; projectName?: string;
+    projectTypeId?: string; projectTypeName?: string;
     statuses?: string;
     productDeveloperId?: string; productDeveloperName?: string;
     likelyToCloseId?: string; likelyToCloseName?: string;
@@ -697,6 +698,8 @@ export default async function estimateRoutes(app: FastifyInstance) {
       departmentName:        q.departmentName        || undefined,
       projectNameId:         csvInt(q.projectNameId),
       projectName:           q.projectName           || undefined,
+      projectTypeId:         csvInt(q.projectTypeId),
+      projectTypeName:       q.projectTypeName       || undefined,
       statuses:              csvStr(q.statuses),
       productDeveloperId:    csvInt(q.productDeveloperId),
       productDeveloperName:  q.productDeveloperName  || undefined,
@@ -749,6 +752,8 @@ export default async function estimateRoutes(app: FastifyInstance) {
       departmentName:        q.departmentName        || undefined,
       projectNameId:         csvInt(q.projectNameId),
       projectName:           q.projectName           || undefined,
+      projectTypeId:         csvInt(q.projectTypeId),
+      projectTypeName:       q.projectTypeName       || undefined,
       statuses:              csvStr(q.statuses),
       productDeveloperId:    csvInt(q.productDeveloperId),
       productDeveloperName:  q.productDeveloperName  || undefined,
