@@ -263,6 +263,8 @@ async function buildCreativeRequestsPayload(estimateId: number): Promise<Record<
         meet       : d?.meetingDetail ?? '',
         format     : d?.formattingPref ?? '',
         dropbox    : d?.dropboxLink ?? '',
+        productionApprovalDeadline: formatNsDate(d?.productionApprovalDeadline),
+        notes      : d?.notes ?? '',
         attachWrike: filesByRequest[r.id] ?? [],
       });
     } else {
@@ -282,6 +284,17 @@ async function buildCreativeRequestsPayload(estimateId: number): Promise<Record<
         save       : s?.whereToSaveLink ?? '',
         notes      : s?.notes ?? '',
         dropbox    : s?.dropboxLink ?? '',
+        item              : s?.item ?? '',
+        sampleByDate      : formatNsDate(s?.sampleByDate),
+        productionDate    : formatNsDate(s?.productionDate),
+        numberOfItemsInKit: s?.numberOfItemsInKit ?? null,
+        templateLink      : s?.templateLink ?? '',
+        mondayBoardLink   : s?.mondayBoardLink ?? '',
+        artworkLink       : s?.artworkLink ?? '',
+        upcLink           : s?.upcLink ?? '',
+        colorFormatting   : s?.colorFormatting ?? '',
+        specialEffects    : s?.specialEffects ?? '',
+        paperStock        : s?.paperStock ?? '',
         // Same key as the deck entry above — NOT attachSetup. See the note in the header.
         attachWrike: filesByRequest[r.id] ?? [],
       });

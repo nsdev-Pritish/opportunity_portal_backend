@@ -485,6 +485,8 @@ export const creativeRequestDeck = pgTable('creative_request_deck', {
   includeAboutUs: varchar('include_about_us', { length: 3 }),                   // 'Yes' | 'No'
   formattingPref: text('formatting_pref'),
   dropboxLink: text('dropbox_link'),
+  productionApprovalDeadline: date('production_approval_deadline'),
+  notes: text('notes'),
 });
 
 export const creativeRequestSetup = pgTable('creative_request_setup', {
@@ -494,6 +496,17 @@ export const creativeRequestSetup = pgTable('creative_request_setup', {
   whereToSaveLink: text('where_to_save_link'),
   notes: text('notes'),
   dropboxLink: text('dropbox_link'),
+  item: text('item'),
+  sampleByDate: date('sample_by_date'),
+  productionDate: date('production_date'),
+  numberOfItemsInKit: integer('number_of_items_in_kit'),
+  templateLink: text('template_link'),
+  mondayBoardLink: text('monday_board_link'),
+  artworkLink: text('artwork_link'),
+  upcLink: text('upc_link'),
+  colorFormatting: text('color_formatting'),
+  specialEffects: text('special_effects'),
+  paperStock: text('paper_stock'),
 });
 
 // ── Per-request child tables ──────────────────────────────────────

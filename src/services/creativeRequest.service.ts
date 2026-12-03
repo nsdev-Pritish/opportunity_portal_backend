@@ -289,26 +289,33 @@ async function resolveRequestor(
 
 // ── Per-toggle field extraction + validation ─────────────────────────────────
 
-function extractDueDate(form: Record<string, unknown>): string {
-  // dueDate1 is the legacy RESTlet spelling — the trailing 1 is a form-field artefact.
-  const dueDate = str(pick(form, 'dueDate', 'due_date', 'dueDate1', 'due_date1'));
-  if (!dueDate) throw new ToggleValidationError('Due date is required');
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return dueDate;
+/** A form date as YYYY-MM-DD, or null when blank. `label` names the field in errors. */
+function parseFormDate(raw: unknown, label: string): string | null {
+  const value = str(raw);
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
 
   // MM/DD/YYYY — what the legacy payload sends. US order, not DD/MM: the source system is
   // NetSuite with a US locale. Converted rather than rejected, but validated first so
   // "13/05/2026" fails loudly instead of silently becoming an impossible date.
-  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dueDate);
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
   if (us) {
     const [, mm, dd, yyyy] = us;
     const month = Number(mm), day = Number(dd);
     if (month < 1 || month > 12 || day < 1 || day > 31) {
-      throw new ToggleValidationError(`Due date "${dueDate}" is not a valid MM/DD/YYYY date`);
+      throw new ToggleValidationError(`${label} "${value}" is not a valid MM/DD/YYYY date`);
     }
     return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
   }
 
-  throw new ToggleValidationError(`Due date must be YYYY-MM-DD or MM/DD/YYYY, received "${dueDate}"`);
+  throw new ToggleValidationError(`${label} must be YYYY-MM-DD or MM/DD/YYYY, received "${value}"`);
+}
+
+function extractDueDate(form: Record<string, unknown>): string {
+  // dueDate1 is the legacy RESTlet spelling — the trailing 1 is a form-field artefact.
+  const dueDate = parseFormDate(pick(form, 'dueDate', 'due_date', 'dueDate1', 'due_date1'), 'Due date');
+  if (!dueDate) throw new ToggleValidationError('Due date is required');
+  return dueDate;
 }
 
 async function extractDeckDetail(tx: Executor, form: Record<string, unknown>) {
@@ -342,6 +349,11 @@ async function extractDeckDetail(tx: Executor, form: Record<string, unknown>) {
     includeAboutUs,
     formattingPref: str(pick(form, 'formattingPref', 'formatting_pref', 'formatting', 'format')),
     dropboxLink:    str(pick(form, 'dropboxLink', 'dropbox_link', 'dropbox')),
+    // Deck request · Product fields (optional here; required-ness is enforced in the form).
+    productionApprovalDeadline: parseFormDate(
+      pick(form, 'productionApprovalDeadline', 'production_approval_deadline'), 'Production approval deadline',
+    ),
+    notes:          str(pick(form, 'notes')),
   };
 }
 
@@ -358,7 +370,30 @@ function extractSetupDetail(form: Record<string, unknown>) {
     whereToSaveLink:   str(pick(form, 'whereToSaveLink', 'where_to_save_link')),
     notes:             str(pick(form, 'notes')),
     dropboxLink:       str(pick(form, 'dropboxLink', 'dropbox_link')),
+    // Art setup request · Packaging fields (all optional here).
+    item:               str(pick(form, 'item')),
+    sampleByDate:       parseFormDate(pick(form, 'sampleByDate', 'sample_by_date'), 'Sample by date'),
+    productionDate:     parseFormDate(pick(form, 'productionDate', 'production_date'), 'Production date'),
+    numberOfItemsInKit: extractItemsInKit(form),
+    templateLink:       str(pick(form, 'templateLink', 'template_link')),
+    mondayBoardLink:    str(pick(form, 'mondayBoardLink', 'monday_board_link')),
+    artworkLink:        str(pick(form, 'artworkLink', 'artwork_link')),
+    upcLink:            str(pick(form, 'upcLink', 'upc_link')),
+    colorFormatting:    str(pick(form, 'colorFormatting', 'color_formatting')),
+    specialEffects:     str(pick(form, 'specialEffects', 'special_effects')),
+    paperStock:         str(pick(form, 'paperStock', 'paper_stock')),
   };
+}
+
+/** Number of items in kit — optional, but a whole number >= 0 when sent. */
+function extractItemsInKit(form: Record<string, unknown>): number | null {
+  const raw = pick(form, 'numberOfItemsInKit', 'number_of_items_in_kit');
+  if (raw === undefined) return null;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0 || n > 2147483647) {
+    throw new ToggleValidationError('Number of items in kit must be a whole number');
+  }
+  return n;
 }
 
 // ── Attachments — additive only ──────────────────────────────────────────────
