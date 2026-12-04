@@ -357,11 +357,19 @@ async function extractDeckDetail(tx: Executor, form: Record<string, unknown>) {
   };
 }
 
-function extractSetupDetail(form: Record<string, unknown>) {
+function extractSetupDetail(form: Record<string, unknown>, category: Category) {
   const raw = pick(form, 'numberOfSetups', 'number_of_setups', 'numSetups');
-  const numberOfSetups = raw === undefined ? NaN : Number(raw);
-  if (!Number.isInteger(numberOfSetups) || numberOfSetups < 1) {
-    throw new ToggleValidationError('Number of setups is required and must be an integer >= 1');
+  let numberOfSetups: number | null;
+  if (category === 'packaging' && (raw === undefined || raw === null || raw === '')) {
+    // Packaging form no longer has "Number of setups" — optional for packaging only.
+    numberOfSetups = null;
+  } else {
+    // Product: still required. Packaging: validated only when a value is sent.
+    const n = raw === undefined ? NaN : Number(raw);
+    if (!Number.isInteger(n) || n < 1) {
+      throw new ToggleValidationError('Number of setups is required and must be an integer >= 1');
+    }
+    numberOfSetups = n;
   }
 
   return {
@@ -459,7 +467,7 @@ async function saveOneToggle(
   const requestor = await resolveRequestor(tx, form);
   const dueDate   = extractDueDate(form);
   const deckDetail  = requestType === 'deck'  ? await extractDeckDetail(tx, form) : null;
-  const setupDetail = requestType === 'setup' ? extractSetupDetail(form)          : null;
+  const setupDetail = requestType === 'setup' ? extractSetupDetail(form, category) : null;
 
   // Selections are resolved for both request types — the child tables key on request_id
   // only and carry no type restriction.

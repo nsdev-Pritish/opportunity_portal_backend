@@ -491,7 +491,7 @@ export const creativeRequestDeck = pgTable('creative_request_deck', {
 
 export const creativeRequestSetup = pgTable('creative_request_setup', {
   requestId: integer('request_id').primaryKey().references(() => creativeRequest.id, { onDelete: 'cascade' }),
-  numberOfSetups: integer('number_of_setups').notNull(),
+  numberOfSetups: integer('number_of_setups'), // nullable since 0111 (optional for packaging)
   designTrackerLink: text('design_tracker_link'),
   whereToSaveLink: text('where_to_save_link'),
   notes: text('notes'),
