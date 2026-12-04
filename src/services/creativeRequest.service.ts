@@ -319,13 +319,15 @@ function extractDueDate(form: Record<string, unknown>): string {
 }
 
 async function extractDeckDetail(tx: Executor, form: Record<string, unknown>) {
+  // Estimated item budget and First-time client are optional (removed from the new Deck form).
   const itemBudget = str(pick(form, 'itemBudget', 'item_budget', 'estimatedItemBudget'));
-  if (!itemBudget) throw new ToggleValidationError('Estimated item budget is required');
 
-  const isFirstTimeClient = await resolveYesNo(
-    tx, newClients, pick(form, 'isFirstTimeClient', 'is_first_time_client', 'firstTimeClient', 'firstTime', 'first_time', 'newClient', 'newClientId'), 'first-time client',
-  );
-  if (!isFirstTimeClient) throw new ToggleValidationError('First-time client is required (Yes/No)');
+  const rawFirstTime = pick(form, 'isFirstTimeClient', 'is_first_time_client', 'firstTimeClient', 'firstTime', 'first_time', 'newClient', 'newClientId');
+  const isFirstTimeClient = await resolveYesNo(tx, newClients, rawFirstTime, 'first-time client');
+  // Not sent → null. Sent but not Yes/No → still rejected.
+  if (!isFirstTimeClient && rawFirstTime !== undefined && rawFirstTime !== null && rawFirstTime !== '') {
+    throw new ToggleValidationError('First-time client must be Yes or No');
+  }
 
   const includeAboutUs = await resolveYesNo(
     tx, aboutUsInfo, pick(form, 'includeAboutUs', 'include_about_us', 'aboutUs', 'aboutUsId'), 'about us',

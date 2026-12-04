@@ -477,11 +477,11 @@ export const creativeRequest = pgTable('creative_request', {
 
 export const creativeRequestDeck = pgTable('creative_request_deck', {
   requestId: integer('request_id').primaryKey().references(() => creativeRequest.id, { onDelete: 'cascade' }),
-  itemBudget: text('item_budget').notNull(),
+  itemBudget: text('item_budget'), // nullable since 0112
   scope: text('scope'),
   intent: text('intent'),
   meetingDetail: text('meeting_detail'),
-  isFirstTimeClient: varchar('is_first_time_client', { length: 3 }).notNull(),  // 'Yes' | 'No'
+  isFirstTimeClient: varchar('is_first_time_client', { length: 3 }),  // 'Yes' | 'No' | null (nullable since 0112)
   includeAboutUs: varchar('include_about_us', { length: 3 }),                   // 'Yes' | 'No'
   formattingPref: text('formatting_pref'),
   dropboxLink: text('dropbox_link'),
