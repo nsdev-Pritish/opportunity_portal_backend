@@ -392,7 +392,31 @@ function extractSetupDetail(form: Record<string, unknown>, category: Category) {
     colorFormatting:    str(pick(form, 'colorFormatting', 'color_formatting')),
     specialEffects:     str(pick(form, 'specialEffects', 'special_effects')),
     paperStock:         str(pick(form, 'paperStock', 'paper_stock')),
+    packagingFormat:    extractMultiSelect(pick(form, 'packagingFormat', 'packaging_format'), PACKAGING_FORMAT_OPTIONS, 'Packaging format'),
+    printing:           extractMultiSelect(pick(form, 'printing'), PRINTING_OPTIONS, 'Printing'),
   };
+}
+
+const PACKAGING_FORMAT_OPTIONS = ['Bellyband', 'Box'];
+const PRINTING_OPTIONS = ['Offset', 'Digital'];
+
+/**
+ * Multi-select checkbox field — optional. Accepts an array of labels (or a single label),
+ * matched case-insensitively to the allowed options and stored in canonical spelling,
+ * de-duplicated. Nothing selected → null. Any other value is rejected.
+ */
+function extractMultiSelect(raw: unknown, options: string[], label: string): string[] | null {
+  if (raw === undefined) return null;
+  const list = Array.isArray(raw) ? raw : [raw];
+  const out: string[] = [];
+  for (const v of list) {
+    const s = str(v);
+    if (s === null) continue;
+    const match = options.find(o => o.toLowerCase() === s.toLowerCase());
+    if (!match) throw new ToggleValidationError(`${label} must be ${options.join(' or ')}`);
+    if (!out.includes(match)) out.push(match);
+  }
+  return out.length ? out : null;
 }
 
 /** Number of items in kit — optional, but a whole number >= 0 when sent. */

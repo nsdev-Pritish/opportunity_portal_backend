@@ -295,6 +295,9 @@ async function buildCreativeRequestsPayload(estimateId: number): Promise<Record<
         colorFormatting   : s?.colorFormatting ?? '',
         specialEffects    : s?.specialEffects ?? '',
         paperStock        : s?.paperStock ?? '',
+        // Multi-selects sent as labels; NetSuite maps them to its own internal IDs.
+        packagingFormat   : s?.packagingFormat ?? [],
+        printing          : s?.printing ?? [],
         // Same key as the deck entry above — NOT attachSetup. See the note in the header.
         attachWrike: filesByRequest[r.id] ?? [],
       });

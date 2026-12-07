@@ -507,6 +507,8 @@ export const creativeRequestSetup = pgTable('creative_request_setup', {
   colorFormatting: text('color_formatting'),
   specialEffects: text('special_effects'),
   paperStock: text('paper_stock'),
+  packagingFormat: text('packaging_format').array(), // multi-select: 'Bellyband' | 'Box'
+  printing: text('printing').array(),                // multi-select: 'Offset' | 'Digital'
 });
 
 // ── Per-request child tables ──────────────────────────────────────
