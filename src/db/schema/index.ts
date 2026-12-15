@@ -701,6 +701,7 @@ export const productClasses = pgTable('product_classes', {
   vietnamTariffRate: numeric('vietnam_tariff_rate', { precision: 10, scale: 3 }),
   cambodiaTariffRate: numeric('cambodia_tariff_rate', { precision: 10, scale: 3 }),
   thailandTariffRate: numeric('thailand_tariff_rate', { precision: 10, scale: 3 }),
+  adcvd: boolean('adcvd').default(false), // NetSuite custrecord_adcvd (checkbox)
   ...syncCols,
 });
 

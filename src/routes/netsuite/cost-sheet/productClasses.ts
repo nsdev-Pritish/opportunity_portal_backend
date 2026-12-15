@@ -16,6 +16,7 @@
  *    "custrecord_ushts_code": "4202.92",
  *    "custrecord_chinaduty_rate": "20",
  *    "custrecord_chinatariff_rate": "25",
+ *    "custrecord_adcvd": true,
  *    ...
  *  }
  */
@@ -29,6 +30,18 @@ import { NotFoundError } from '../../../utils/errors.js';
 import { invalidateDropdown } from '../../../utils/cache.js';
 
 const rateField = z.string().optional().nullable();
+
+// NetSuite checkbox: accepts true/false, or the 'T'/'F' / 'true'/'false' strings some
+// SuiteScript reads return. Empty → null (not provided).
+const checkboxField = z.preprocess((v) => {
+  if (v === '' || v === null || v === undefined) return v === undefined ? undefined : null;
+  if (typeof v === 'string') {
+    const s = v.trim().toLowerCase();
+    if (s === 't' || s === 'true')  return true;
+    if (s === 'f' || s === 'false') return false;
+  }
+  return v;
+}, z.boolean().nullable()).optional();
 
 const CreateSchema = z.object({
   netsuiteInternalId            : z.string().min(1),
@@ -47,6 +60,7 @@ const CreateSchema = z.object({
   custrecord_vietnamtariff_rate : rateField,
   custrecord_cambodiatariff_rate: rateField,
   custrecord_thailandtariff_rate: rateField,
+  custrecord_adcvd              : checkboxField,
 });
 
 const UpdateSchema = CreateSchema.omit({ netsuiteInternalId: true }).partial();
@@ -68,6 +82,8 @@ function toDbFields(body: Partial<z.infer<typeof CreateSchema>>) {
     vietnamTariffRate: body.custrecord_vietnamtariff_rate,
     cambodiaTariffRate: body.custrecord_cambodiatariff_rate,
     thailandTariffRate: body.custrecord_thailandtariff_rate,
+    // Only overwritten when sent; null (blank checkbox) is stored as false.
+    adcvd             : body.custrecord_adcvd === undefined ? undefined : body.custrecord_adcvd ?? false,
   };
 }
 
