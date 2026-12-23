@@ -4,6 +4,7 @@ import { getDb } from './config/database.js';
 import { closeDb } from './config/database.js';
 import { getRedis, closeRedis } from './config/redis.js';
 import { logger } from './utils/logger.js';
+import { startBackupSchedule } from './backup.js';
 import { sql } from 'drizzle-orm';
 
 async function main() {
@@ -17,6 +18,7 @@ async function main() {
   await app.listen({ port: env.PORT, host: env.HOST });
   logger.info(`🚀 PRISM Backend running at http://${env.HOST}:${env.PORT}`);
   logger.info(`📚 Swagger docs: http://${env.HOST}:${env.PORT}/docs`);
+  startBackupSchedule();
 
   const shutdown = async (sig: string) => {
     logger.info({ sig }, 'Shutting down...');
